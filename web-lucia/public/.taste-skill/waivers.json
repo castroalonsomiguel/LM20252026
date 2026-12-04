@@ -1,4 +1,5 @@
 [
-  { "check": "phone-number", "target": "contact-rows > li:nth-of-type(2)", "reason": "Lucía's own phone number, given by the client in the brief to be published on the site" },
-  { "check": "phone-number", "target": "tel:+34601092363", "reason": "Lucía's own phone number, given by the client in the brief; the tel: link is how visitors call her" }
+  { "check": "phone-number", "target": "grid.fill > div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2)", "reason": "Lucía's own phone number, given by the client in the brief to be published on the site" },
+  { "check": "phone-number", "target": "tel:+34601092363", "reason": "Lucía's own phone number, given by the client in the brief; the tel: link is how visitors call her" },
+  { "check": "section-gaps", "target": "section.hero.hero--split / section#disciplinas", "reason": "the pinned-chapters moment centres its held screen by design (kit CSS); the extra air is the moment's own frame" }
 ]

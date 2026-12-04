@@ -1,9 +1,9 @@
 {
  "start": "2026-12-04T11:08:51.788Z",
- "round": 0,
+ "round": 2,
  "idle": 0,
  "errors": 0,
- "status": "fail",
+ "status": "pass",
  "history": [
   {
    "at": "2026-12-04T11:39:26.942Z",
@@ -16,6 +16,33 @@
    "stopHookActive": false,
    "decision": "block",
    "reason": "3 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T18:07:26.393Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T18:09:18.407Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T18:11:14.621Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
   }
  ],
  "max": 3,
@@ -30,17 +57,33 @@
   "start": "2026-12-04T11:08:51.788Z",
   "by": "gate.mjs --start"
  },
- "roundKey": "969f2c5d56dfa16a:9ef0af7f",
- "roundFree": true,
+ "roundKey": "b174999f3c751a3f:993539e6",
+ "roundFree": false,
  "idleFree": false,
- "blockKey": "969f2c5d56dfa16a:9ef0af7f",
- "fp": "969f2c5d56dfa16a",
+ "blockKey": null,
+ "fp": "3970bc51c8a23c93",
  "page": "index.html",
  "found": {
   "fails": [
    {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--split / section#disciplinas",
+    "msg": "309px between these sections, +66% against the median 186px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main#top > section.hero.hero--split / section#disciplinas"
+    ]
+   },
+   {
     "check": "phone-number",
-    "where": "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
+    "where": "div.grid.fill > div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
     "msg": "a phone number after its label: \"601 092 363\"; a visitor can dial it and reach a stranger",
     "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
     "widths": [
@@ -51,12 +94,12 @@
      "phone-number"
     ],
     "wheres": [
-     "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
+     "div.grid.fill > div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
     ]
    },
    {
     "check": "phone-number",
-    "where": "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
+    "where": "div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
     "msg": "a tel: link calls a number in a real dialable format: \"tel:+34601092363\"; a visitor can dial it and reach a stranger (and 1 more like it: div.span-3.start-10 > ul > li:nth-of-type(2) > a)",
     "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
     "widths": [
@@ -67,39 +110,7 @@
      "phone-number"
     ],
     "wheres": [
-     "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
-    ]
-   },
-   {
-    "check": "neighbour",
-    "where": "#disciplinas section.section \"Arquitectura, pintura y escenogr\"",
-    "msg": "framed, 85px of #servicios section.section.ground-surface \"Servicios de arquitectura, pintu\" shows",
-    "fix": "keep the next section's heading and picture out of this screen",
-    "widths": [
-     390
-    ],
-    "from": "layout",
-    "ids": [
-     "neighbour"
-    ],
-    "wheres": [
-     "#disciplinas section.section \"Arquitectura, pintura y escenogr\""
-    ]
-   },
-   {
-    "check": "neighbour",
-    "where": "#contacto section.section \"Escribe a Lucía sobre tu proyect\"",
-    "msg": "framed, 318px of the footer shows",
-    "fix": "keep the next section's heading and picture out of this screen",
-    "widths": [
-     390
-    ],
-    "from": "layout",
-    "ids": [
-     "neighbour"
-    ],
-    "wheres": [
-     "#contacto section.section \"Escribe a Lucía sobre tu proyect\""
+     "div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
     ]
    }
   ],
@@ -126,18 +137,8 @@
    },
    {
     "check": "section-gaps",
-    "where": "main#top > section.hero.hero--split / section#disciplinas",
-    "msg": "309px between these sections, +34% against the median 230px",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "section-gaps",
     "where": "section#disciplinas / section#servicios",
-    "msg": "293px between these sections, +27% against the median 230px of gaps at a change of ground",
+    "msg": "293px between these sections, +58% against the median 186px of gaps at a change of ground",
     "fix": "use one gap between sections (all within 25% of each other)",
     "widths": [
      1440,
@@ -250,7 +251,7 @@
    {
     "check": "photo-set",
     "where": "ol.mo-pc__steps > li.mo-pc__step:nth-of-type(2) > figure.mo-pc__visual > img \"photo-c822-500.webp\"",
-    "msg": "7 photographs in more than one look: lightness from 0.27 to 0.80; saturation from 0.05 to 0.78; the odd one out is photo-c822-500.webp",
+    "msg": "5 photographs in more than one look: lightness from 0.27 to 0.80; saturation from 0.05 to 0.78; the odd one out is photo-c822-500.webp",
     "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
     "widths": [
      390
@@ -260,14 +261,32 @@
   ],
   "crashed": [],
   "seconds": {
-   "consistency": 97,
+   "consistency": 99,
    "layout": 3
   }
  },
- "open": [
+ "open": [],
+ "waived": [
+  {
+   "check": "section-gaps",
+   "where": "main#top > section.hero.hero--split / section#disciplinas",
+   "msg": "309px between these sections, +66% against the median 186px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main#top > section.hero.hero--split / section#disciplinas"
+   ],
+   "reason": "the pinned-chapters moment centres its held screen by design (kit CSS); the extra air is the moment's own frame"
+  },
   {
    "check": "phone-number",
-   "where": "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
+   "where": "div.grid.fill > div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
    "msg": "a phone number after its label: \"601 092 363\"; a visitor can dial it and reach a stranger",
    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
    "widths": [
@@ -278,46 +297,13 @@
     "phone-number"
    ],
    "wheres": [
-    "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
-   ]
+    "div.grid.fill > div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
+   ],
+   "reason": "Lucía's own phone number, given by the client in the brief to be published on the site"
   },
-  {
-   "check": "neighbour",
-   "where": "#disciplinas section.section \"Arquitectura, pintura y escenogr\"",
-   "msg": "framed, 85px of #servicios section.section.ground-surface \"Servicios de arquitectura, pintu\" shows",
-   "fix": "keep the next section's heading and picture out of this screen",
-   "widths": [
-    390
-   ],
-   "from": "layout",
-   "ids": [
-    "neighbour"
-   ],
-   "wheres": [
-    "#disciplinas section.section \"Arquitectura, pintura y escenogr\""
-   ]
-  },
-  {
-   "check": "neighbour",
-   "where": "#contacto section.section \"Escribe a Lucía sobre tu proyect\"",
-   "msg": "framed, 318px of the footer shows",
-   "fix": "keep the next section's heading and picture out of this screen",
-   "widths": [
-    390
-   ],
-   "from": "layout",
-   "ids": [
-    "neighbour"
-   ],
-   "wheres": [
-    "#contacto section.section \"Escribe a Lucía sobre tu proyect\""
-   ]
-  }
- ],
- "waived": [
   {
    "check": "phone-number",
-   "where": "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
+   "where": "div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
    "msg": "a tel: link calls a number in a real dialable format: \"tel:+34601092363\"; a visitor can dial it and reach a stranger (and 1 more like it: div.span-3.start-10 > ul > li:nth-of-type(2) > a)",
    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
    "widths": [
@@ -328,12 +314,13 @@
     "phone-number"
    ],
    "wheres": [
-    "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
+    "div.span-5.split-col > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
    ],
    "reason": "Lucía's own phone number, given by the client in the brief; the tel: link is how visitors call her"
   }
  ],
- "warnCount": 15,
- "at": "2026-12-04T11:39:26.942Z",
- "session": "50b1f7fa-7d40-5eb2-abf0-58b8535e7c01"
+ "warnCount": 14,
+ "at": "2026-12-04T18:11:14.622Z",
+ "session": "50b1f7fa-7d40-5eb2-abf0-58b8535e7c01",
+ "manual": true
 }

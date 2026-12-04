@@ -50,9 +50,30 @@
 
 /* a list section as a band: heading, the list in two columns, a wide photograph to the section foot */
 .band-head { display: grid; gap: var(--s-3); max-width: 60ch; }
-.rows--cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); margin-block: var(--s-6); }
-.photo-band { min-height: 160px; }
+.rows--cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); margin-block: var(--s-4); }
+main > .section > .wrap > .photo-band { min-height: 170px; }
 @media (max-width: 767px) { .rows--cols { grid-template-columns: minmax(0, 1fr); } .photo-band { min-height: 240px; } }
 
 /* contact: the photograph under the contact rows runs to the section foot */
 .split-col > .contact-photo { flex: 1 1 auto; min-height: 200px; }
+@media (max-width: 1023px) {
+  #contacto .grid.fill { display: flex; flex-direction: column; gap: var(--s-7); }
+  #contacto .grid.fill > .split-col { flex: 1 1 auto; }
+}
+
+/* statement: a list set large in the display face, type-led by design */
+.statement__wrap { display: flex; flex-direction: column; justify-content: center; gap: var(--s-7); }
+.statement__lines { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+.statement__lines li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-5); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+.statement__line { font: var(--display-weight) clamp(30px, 4.4vw, 64px)/1.02 var(--font-display); letter-spacing: var(--display-tracking); overflow-wrap: break-word; min-width: 0; }
+.statement__tag { color: var(--muted); flex: none; }
+@media (max-width: 639px) { .statement__lines li { flex-direction: column; gap: var(--s-2); } }
+
+/* phone: the disciplines (pinned chapters, not held on a phone) take two whole screens */
+@media (max-width: 639px) {
+  main > #disciplinas[data-moment]:not(.is-live) { min-height: 200vh; min-height: 200lvh; }
+  main > #disciplinas[data-moment]:not(.is-live) { display: flex; flex-direction: column; }
+  main > #disciplinas[data-moment]:not(.is-live) > .mo-pc__grid { flex: 1 0 auto; display: flex; flex-direction: column; }
+  #disciplinas:not(.is-live) .mo-pc__text { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s-6); }
+  #disciplinas:not(.is-live) .mo-pc__steps { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); }
+}

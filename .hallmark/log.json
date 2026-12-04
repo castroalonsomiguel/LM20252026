@@ -1,0 +1,26 @@
+[
+ {
+  "shape": "Letter",
+  "theme": "studio",
+  "hero": "Poster",
+  "nav": "slab",
+  "footer": "colophon block",
+  "imagery": "none",
+  "photos": [],
+  "entry": "redesign full",
+  "sections": [
+   "hero",
+   "index",
+   "letter",
+   "close"
+  ],
+  "signature": "her name set as a proof with orange construction guides",
+  "waived": [
+   "81",
+   "83"
+  ],
+  "prompt": "rediseña la web con hallmark",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]

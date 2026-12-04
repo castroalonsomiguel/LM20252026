@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  document.documentElement.classList.add("js");
 
   var cfg = window.SITE_CONFIG || {};
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,24 +80,8 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Aparición suave al hacer scroll ---------- */
-  var items = document.querySelectorAll(".reveal");
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    items.forEach(function (el) { el.classList.add("is-visible"); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    items.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- Cuadros: si no existe la imagen, se muestra el lienzo abstracto ---------- */
-  document.querySelectorAll(".artwork img").forEach(function (img) {
+  /* ---------- Cuadros: si no existe la imagen, se muestra el título ---------- */
+  document.querySelectorAll("[data-slot] img").forEach(function (img) {
     var fail = function () { img.remove(); };
     if (img.complete && img.naturalWidth === 0) fail();
     else img.addEventListener("error", fail);
@@ -133,7 +118,7 @@
   }
 
   function meta(obra) {
-    return [obra.tecnica, obra.medidas, obra.anio].filter(Boolean).join(" · ");
+    return [obra.tecnica, obra.medidas, obra.anio].filter(Boolean).join(", ");
   }
 
   /* ---------- Formulario de contacto ---------- */
@@ -201,16 +186,16 @@
 
       if (featured) {
         var d = obras.filter(function (o) { return o.destacada; })[0] || obras[0];
-        featured.innerHTML = artwork(d, 1, false);
+        featured.innerHTML = artwork(d, "destacada", false);
       }
       if (gallery) {
         var lista = obras.filter(function (o) { return !o.destacada; });
         if (!lista.length) lista = obras;
         gallery.innerHTML = lista.map(function (o, i) {
-          return '<div class="item reveal is-visible">' + artwork(o, (i % 6) + 1, true) + "</div>";
+          return artwork(o, i + 1, true);
         }).join("");
       }
-      document.querySelectorAll(".artwork img").forEach(function (img) {
+      document.querySelectorAll("[data-slot] img").forEach(function (img) {
         img.addEventListener("error", function () { img.remove(); });
       });
     }).catch(function () { /* sin servidor: se mantiene la galería de ejemplo */ });
@@ -218,11 +203,11 @@
 
   function artwork(o, n, lazy) {
     var img = o.imagen
-      ? '<img src="' + esc(absUrl(o.imagen)) + '" alt="' + esc(o.titulo) + ' — obra de Lucía Castro"' + (lazy ? ' loading="lazy"' : "") + ">"
+      ? '<img src="' + esc(absUrl(o.imagen)) + '" alt="' + esc(o.titulo) + ', obra de Lucía Castro"' + (lazy ? ' loading="lazy"' : "") + ">"
       : "";
     var estado = o.disponible ? "" : ' <span class="sold">Vendida</span>';
-    return '<figure class="artwork"><div class="artwork-canvas"><div class="abstract abstract--' + n + '"></div>' + img +
-      "</div></figure>" +
-      '<div class="art-caption"><em>' + esc(o.titulo) + "</em><span>" + esc(meta(o)) + estado + "</span></div>";
+    return '<figure class="work"><div class="work-frame" data-slot="obra-' + n + '">' + img +
+      '<p class="work-plate">' + esc(o.titulo) + "</p></div>" +
+      "<figcaption><strong>" + esc(o.titulo) + "</strong><span>" + esc(meta(o)) + estado + "</span></figcaption></figure>";
   }
 })();

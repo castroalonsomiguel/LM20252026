@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "service",
+ "category": "arquitectura, pintura y escenografía",
+ "primary": "Escribir a Lucía",
+ "rounds": 3,
+ "start": "2026-12-04T11:08:51.788Z",
+ "by": "gate.mjs --start"
+}

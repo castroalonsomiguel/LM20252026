@@ -1,0 +1,339 @@
+{
+ "start": "2026-12-04T11:08:51.788Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-04T11:39:26.942Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 3,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "3 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "service",
+  "category": "arquitectura, pintura y escenografía",
+  "primary": "Escribir a Lucía",
+  "rounds": 3,
+  "start": "2026-12-04T11:08:51.788Z",
+  "by": "gate.mjs --start"
+ },
+ "roundKey": "969f2c5d56dfa16a:9ef0af7f",
+ "roundFree": true,
+ "idleFree": false,
+ "blockKey": "969f2c5d56dfa16a:9ef0af7f",
+ "fp": "969f2c5d56dfa16a",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "phone-number",
+    "where": "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
+    "msg": "a phone number after its label: \"601 092 363\"; a visitor can dial it and reach a stranger",
+    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "phone-number"
+    ],
+    "wheres": [
+     "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
+    ]
+   },
+   {
+    "check": "phone-number",
+    "where": "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
+    "msg": "a tel: link calls a number in a real dialable format: \"tel:+34601092363\"; a visitor can dial it and reach a stranger (and 1 more like it: div.span-3.start-10 > ul > li:nth-of-type(2) > a)",
+    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "phone-number"
+    ],
+    "wheres": [
+     "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#disciplinas section.section \"Arquitectura, pintura y escenogr\"",
+    "msg": "framed, 85px of #servicios section.section.ground-surface \"Servicios de arquitectura, pintu\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#disciplinas section.section \"Arquitectura, pintura y escenogr\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#contacto section.section \"Escribe a Lucía sobre tu proyect\"",
+    "msg": "framed, 318px of the footer shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#contacto section.section \"Escribe a Lucía sobre tu proyect\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "pinned",
+    "where": "section#disciplinas > div.wrap.mo-pc__grid \"Arquitectura, pintura y escenografía Arq\"",
+    "msg": "held on screen for 1 screen of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)",
+    "fix": "let the section scroll with the page",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Escribir a Lucía\"",
+    "msg": "\"Escribir a Lucía\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Enviar mensaje\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--split / section#disciplinas",
+    "msg": "309px between these sections, +34% against the median 230px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#disciplinas / section#servicios",
+    "msg": "293px between these sections, +27% against the median 230px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#servicios / section#sobre-mi",
+    "msg": "uneven space at the edge of a band: 114px outside its edge, 72px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.nav__link \"Portfolio\"",
+    "msg": "\"Portfolio\" goes to assets/portfolio-lucia-castro.pdf, which does not exist here",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.wrap.mo-pc__grid > div.mo-pc__visuals.frame > figure.mo-pc__visual:nth-of-type(3) > img \"photo-c826-960.webp\"",
+    "msg": "4 photographs in more than one look: lightness from 0.23 to 0.80; saturation from 0.05 to 0.57; the odd one out is photo-c826-960.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Disciplinas\"",
+    "msg": "\"Disciplinas\" opens a section headed \"Arquitectura, pintura y escenografía\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--split",
+    "msg": "the nav stays on screen with 3 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"escribir a lucía\"",
+    "msg": "\"escribir a lucía\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap.mo-pc__grid > div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(1) \"Arquitectura Viviendas, reformas e inter\"",
+    "msg": "3 text blocks start on a left line at x 106, 26px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"Pintura Óleo, acrílico y acuarel\", \"Escenografía Espacios para teatr\") (it is in a scroll scene: told as a WARN) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "input#cf-privacidad",
+    "msg": "a 342x43px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#servicios \"Servicios de arquitectura, pintura y esc\"",
+    "msg": "pictures, effects and mocks cover 23% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "ol.mo-pc__steps > li.mo-pc__step:nth-of-type(2) > figure.mo-pc__visual > img \"photo-c822-500.webp\"",
+    "msg": "7 photographs in more than one look: lightness from 0.27 to 0.80; saturation from 0.05 to 0.78; the odd one out is photo-c822-500.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 97,
+   "layout": 3
+  }
+ },
+ "open": [
+  {
+   "check": "phone-number",
+   "where": "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\"",
+   "msg": "a phone number after its label: \"601 092 363\"; a visitor can dial it and reach a stranger",
+   "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "phone-number"
+   ],
+   "wheres": [
+    "div.grid.grid--top > div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) \"601 092 363\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#disciplinas section.section \"Arquitectura, pintura y escenogr\"",
+   "msg": "framed, 85px of #servicios section.section.ground-surface \"Servicios de arquitectura, pintu\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#disciplinas section.section \"Arquitectura, pintura y escenogr\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#contacto section.section \"Escribe a Lucía sobre tu proyect\"",
+   "msg": "framed, 318px of the footer shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#contacto section.section \"Escribe a Lucía sobre tu proyect\""
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "phone-number",
+   "where": "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\"",
+   "msg": "a tel: link calls a number in a real dialable format: \"tel:+34601092363\"; a visitor can dial it and reach a stranger (and 1 more like it: div.span-3.start-10 > ul > li:nth-of-type(2) > a)",
+   "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "phone-number"
+   ],
+   "wheres": [
+    "div.span-5.stack-4 > ul.rows.contact-rows > li:nth-of-type(2) > a.link \"tel:+34601092363\""
+   ],
+   "reason": "Lucía's own phone number, given by the client in the brief; the tel: link is how visitors call her"
+  }
+ ],
+ "warnCount": 15,
+ "at": "2026-12-04T11:39:26.942Z",
+ "session": "50b1f7fa-7d40-5eb2-abf0-58b8535e7c01"
+}

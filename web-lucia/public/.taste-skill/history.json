@@ -1,0 +1,40 @@
+{
+ "photos": [
+  {
+   "trade": "studio",
+   "draft": true,
+   "lead": "c734",
+   "ids": [
+    "c734"
+   ],
+   "sections": [
+    "hero",
+    "arquitectura",
+    "pintura",
+    "escenografia",
+    "proceso",
+    "taller"
+   ],
+   "seed": "c4rudv",
+   "at": "2026-12-04T11:02:41.051Z"
+  }
+ ],
+ "palettes": [
+  "paper-grey-brass"
+ ],
+ "types": [
+  "hanken"
+ ],
+ "dealt": [
+  "hanken",
+  "newsreader",
+  "schibsted"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-04T11:08:58.566Z",
+   "seed": "7b4ebc10"
+  }
+ ]
+}

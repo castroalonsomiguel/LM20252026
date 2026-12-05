@@ -4,11 +4,6 @@ setTimeout(function () { document.documentElement.classList.add('m-enter-done');
 document.documentElement.classList.add('mo-js');
 setTimeout(function () { document.documentElement.classList.add('mo-safe'); }, 2500);
 
-/* "Volver": back to the page you came from on this site; otherwise the link's own page */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('[data-back]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  var same = false;
-  try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
-  if (same && history.length > 1) { e.preventDefault(); history.back(); }
-});
+/* transiciones con la cinta (assets/entrada.js): el negro de partida antes de pintar nada */
+if (/[?&]entrada=infinito/.test(location.search) && !/index\.html$|\/$/.test(location.pathname)) document.documentElement.classList.add('has-entry');
+if (/[?&]entrada=vuelta/.test(location.search)) document.documentElement.classList.add('has-return');

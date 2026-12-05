@@ -1,25 +1,30 @@
-/* El infinito 3D de la portada y la entrada animada de las páginas que abre.
-   - Portada: [data-infinity] con un <canvas>, un SVG de reserva y un <nav> de enlaces.
-     Al pasar el cursor por el infinito aparecen las partes de la web alrededor de él;
-     al pinchar una, el infinito gira hacia la cámara y se abre la página.
-   - Páginas abiertas desde él (?entrada=infinito): entry() hace el gesto inverso. */
+/* La figura de la portada: una cinta de Möbius holográfica (celosía de triángulos que brilla
+   en azul celeste) que gira mirando al cursor.
+   - Portada: [data-infinity] con un <canvas>, un SVG de reserva y un <nav> con las partes de la web.
+     Al pasar el cursor por la figura aparecen las partes; al pinchar una, la cinta se pone de cara,
+     acelera y la cámara la atraviesa por el centro; entonces se carga la página nueva.
+   - Páginas abiertas desde ella (?entrada=infinito): entry() hace el gesto inverso. */
 import * as THREE from './vendor/three.module.min.js';
 
-const CELESTE = 0x8fd3ff;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const A = 1.9;     // ancho del infinito
-const DEPTH = 0.5; // separación en profundidad del cruce: lo que lo hace 3D
+const R = 1.55;    // radio de la cinta
+const W = 0.46;    // media anchura de la cinta
+const TILT = -1.0; // inclinación en reposo
+const C = { band: 0x8fd3ff, line: 0x9fdcff, edge: 0xdcf4ff, halo: 0x3aa8ff, node: 0xe6f7ff };
 
-/* Lemniscata de Bernoulli con el cruce separado en z */
-class Lemniscate extends THREE.Curve {
-  getPoint(u, target = new THREE.Vector3()) {
-    const t = u * Math.PI * 2, s = Math.sin(t), c = Math.cos(t), d = 1 + s * s;
-    return target.set((A * c) / d, (A * s * c) / d, DEPTH * s);
-  }
-}
-const curve = new Lemniscate();
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeIn = (x) => x * x * x;
+
+/* un punto de la cinta: u da la vuelta (0..2π), v cruza la anchura (-W..W) */
+function mobius(u, v, t = new THREE.Vector3()) {
+  const r = R + v * Math.cos(u / 2);
+  return t.set(r * Math.cos(u), r * Math.sin(u), v * Math.sin(u / 2));
+}
+/* su borde es una sola curva: dos vueltas a v = W */
+class Edge extends THREE.Curve {
+  getPoint(s, t = new THREE.Vector3()) { return mobius(s * Math.PI * 4, W, t); }
+}
 
 function webgl() {
   try {
@@ -29,46 +34,104 @@ function webgl() {
   } catch { return false; }
 }
 
-/* La escena compartida por la portada y la entrada */
+/* ---------------- la escena ---------------- */
 function makeScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 7.2);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+  camera.position.set(0, 0, 8);
 
-  const group = new THREE.Group();
-  scene.add(group);
-  const material = new THREE.MeshPhysicalMaterial({
-    color: CELESTE, metalness: 0.15, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08,
-    emissive: 0x1d6fa5, emissiveIntensity: 0.35, sheen: 0.6, sheenColor: new THREE.Color(0xd9f1ff),
-  });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 480, 0.17, 48, true), material);
-  group.add(tube);
-  // un tubo invisible más grueso: más fácil de "tocar" con el cursor
-  const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.5, 12, true), new THREE.MeshBasicMaterial({ visible: false }));
-  group.add(hit);
+  const face = new THREE.Group();  // gira para mirar al cursor
+  const tilt = new THREE.Group();  // la inclinación de la cinta
+  const spin = new THREE.Group();  // la cinta da vueltas sobre sí misma
+  scene.add(face); face.add(tilt); tilt.add(spin);
+  tilt.rotation.x = TILT;
 
-  scene.add(new THREE.HemisphereLight(0xcfeeff, 0x02060c, 0.9));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5); scene.add(key);
-  const rim = new THREE.PointLight(CELESTE, 30, 20); rim.position.set(-4, -2, 3); scene.add(rim);
-  const back = new THREE.PointLight(0x4fb6ff, 18, 20); back.position.set(2, -3, -4); scene.add(back);
+  const add = (o) => { spin.add(o); return o; };
+  const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 
-  let speed = 1;
-  function tick() {}
+  // 1. la superficie: un velo azul casi transparente
+  const NU = 240, NV = 6, verts = [], idx = [];
+  for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) {
+    const p = mobius((i / NU) * Math.PI * 2, -W + (2 * W * j) / NV); verts.push(p.x, p.y, p.z);
+  }
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+    const a = i * (NV + 1) + j, b = a + NV + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const surf = new THREE.BufferGeometry();
+  surf.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); surf.setIndex(idx);
+  const veil = glow(C.band, 0.09);
+  add(new THREE.Mesh(surf, veil));
+
+  // 2. la celosía de triángulos: tres raíles y diagonales en zigzag
+  const LU = 132, rails = [-W, 0, W], seg = [], nodes = [];
+  const P = (i, v) => mobius((i / LU) * Math.PI * 2, v);
+  for (let i = 0; i < LU; i++) {
+    for (const v of rails) { const a = P(i, v), b = P(i + 1, v); seg.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    for (let k = 0; k < 2; k++) {
+      const v0 = rails[k], v1 = rails[k + 1], a = P(i, i % 2 ? v0 : v1), b = P(i + 1, i % 2 ? v1 : v0);
+      seg.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    if (i % 3 === 0) { const a = P(i, -W), b = P(i, W); seg.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    for (const v of rails) { const a = P(i, v); nodes.push(a.x, a.y, a.z); }
+  }
+  const lat = new THREE.BufferGeometry(); lat.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+  const lines = new THREE.LineBasicMaterial({ color: C.line, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+  add(new THREE.LineSegments(lat, lines));
+
+  // 3. los nudos de la celosía
+  const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(nodes, 3));
+  const dots = new THREE.PointsMaterial({ color: C.node, size: 0.035, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+  add(new THREE.Points(ng, dots));
+
+  // 4. el borde: una línea brillante con su halo
+  const edge = new Edge();
+  const edgeMat = glow(C.edge, 0.95), haloMat = glow(C.halo, 0.16);
+  add(new THREE.Mesh(new THREE.TubeGeometry(edge, 520, 0.012, 6, true), edgeMat));
+  add(new THREE.Mesh(new THREE.TubeGeometry(edge, 260, 0.05, 8, true), haloMat));
+
+  // 5. luces que recorren el borde
+  const NP = 14, pp = new Float32Array(NP * 3), pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const pulseMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.11, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  add(new THREE.Points(pg, pulseMat));
+  const tmp = new THREE.Vector3();
+
+  // 6. una cinta invisible más ancha para "tocarla" con el cursor
+  const hitGeo = new THREE.BufferGeometry(), hv = [];
+  for (let i = 0; i <= 120; i++) for (let j = 0; j <= 1; j++) { const p = mobius((i / 120) * Math.PI * 2, j ? W * 1.9 : -W * 1.9); hv.push(p.x, p.y, p.z); }
+  const hi = []; for (let i = 0; i < 120; i++) { const a = i * 2; hi.push(a, a + 2, a + 1, a + 2, a + 3, a + 1); }
+  hitGeo.setAttribute('position', new THREE.Float32BufferAttribute(hv, 3)); hitGeo.setIndex(hi);
+  const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+  spin.add(hit);
+
+  let energy = 0;
+  function update(time, dt, spinSpeed) {
+    spin.rotation.z += dt * spinSpeed;
+    for (let k = 0; k < NP; k++) {
+      edge.getPoint(((k / NP) + time * 0.00005 * (1 + energy * 3)) % 1, tmp);
+      pp[k * 3] = tmp.x; pp[k * 3 + 1] = tmp.y; pp[k * 3 + 2] = tmp.z;
+    }
+    pg.attributes.position.needsUpdate = true;
+    const flicker = 1 + Math.sin(time * 0.004) * 0.04;
+    lines.opacity = (0.42 + energy * 0.35) * flicker;
+    veil.opacity = 0.07 + energy * 0.07;
+    haloMat.opacity = 0.14 + energy * 0.2;
+    dots.opacity = 0.6 + energy * 0.3;
+  }
   function resize() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // la cámara se coloca para que el infinito llene su sitio: 62% del alto o 72% del ancho
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const needH = Math.max(1.5 / 0.62, (2 * A + 0.5) / (0.72 * camera.aspect));
+    const needH = Math.max(2.3 / 0.58, (2 * (R + W) + 0.2) / ((camera.aspect < 0.8 ? 0.92 : 0.64) * camera.aspect));
     camera.position.z = needH / (2 * tan);
     camera.updateProjectionMatrix();
   }
-  return { renderer, scene, camera, group, tube, hit, material, tick, resize, setSpeed: (s) => { speed = s; } };
+  return { renderer, scene, camera, face, tilt, spin, hit, update, resize, setEnergy: (e) => { energy = e; }, getEnergy: () => energy };
 }
 
 /* ---------------- portada ---------------- */
@@ -78,166 +141,119 @@ function mountHero(root) {
   const live = webgl() && !REDUCED;
   root.classList.add(live ? 'is-live' : 'is-static');
 
-  let S = null;
+  let S = null, failed = false;
   if (live) {
-    try { S = makeScene(canvas); } catch { root.classList.replace('is-live', 'is-static'); }
+    try { S = makeScene(canvas); S.renderer.debug.onShaderError = () => { failed = true; }; }
+    catch { S = null; root.classList.replace('is-live', 'is-static'); }
   }
-  if (S) S.renderer.debug.onShaderError = () => { failed = true; };
-  let failed = false;
 
-  /* posición de cada enlace: un punto del infinito, empujado hacia fuera */
-  const anchors = items.map((a) => Number(a.dataset.t));
-  const v = new THREE.Vector3();
-  // un punto del infinito en píxeles de la portada
-  function screen(u, r) {
-    curve.getPoint(u, v);
-    if (S) {
-      v.applyMatrix4(S.group.matrixWorld).project(S.camera);
-      return [(v.x * 0.5 + 0.5) * r.width, (-v.y * 0.5 + 0.5) * r.height];
-    }
-    const k = Math.min(r.width * 0.78 / (A * 2), r.height / 2.2);
-    return [r.width / 2 + v.x * k, r.height / 2 - v.y * k];
-  }
+  /* cada parte de la web cuelga de un punto fijo alrededor de la cinta (en pantalla) */
+  const anchors = items.map((a) => ((Number(a.dataset.i) + 0.5) / items.length) * Math.PI * 2 + Math.PI / 2);
   function place() {
     const r = root.getBoundingClientRect();
-    // el contorno del infinito en pantalla: centro y extremos de arriba y abajo
-    let top = Infinity, bottom = -Infinity, cx = 0, cy = 0;
-    for (let i = 0; i < 48; i++) { const [x, y] = screen(i / 48, r); top = Math.min(top, y); bottom = Math.max(bottom, y); cx += x / 48; cy += y / 48; }
-    const gap = 22;
+    const kx = Math.min(r.width * 0.4, 560), ky = Math.min(r.height * (r.width < 640 ? 0.26 : 0.36), 300);
     items.forEach((a, i) => {
-      const [x, y] = screen(anchors[i], r);
-      const out = a.dataset.out || 'auto', hw = a.offsetWidth / 2, hh = a.offsetHeight / 2;
-      let px, py;
-      if (out === 'up') { px = cx; py = top - gap - hh; }
-      else if (out === 'down') { px = cx; py = bottom + gap + hh; }
-      else {
-        // hacia fuera del centro, lo bastante para no tapar el tubo
-        const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-        const tube = 26;
-        px = x + ux * (tube + gap + hw * Math.abs(ux));
-        py = y + uy * (tube + gap + hh * Math.abs(uy));
-      }
+      const hw = a.offsetWidth / 2, hh = a.offsetHeight / 2;
+      let px = r.width / 2 + Math.cos(anchors[i]) * kx, py = r.height / 2 - Math.sin(anchors[i]) * ky;
       px = Math.max(hw + 8, Math.min(r.width - hw - 8, px));
-      py = Math.max(hh + 4, Math.min(r.height - hh - 4, py));
+      py = Math.max(hh + 8, Math.min(r.height - hh - 8, py));
       a.style.setProperty('--x', `${Math.round(px)}px`);
       a.style.setProperty('--y', `${Math.round(py)}px`);
     });
   }
 
-  /* abrir y cerrar el menú */
+  /* abrir y cerrar las partes */
   let closeTimer = 0;
   const open = () => { clearTimeout(closeTimer); root.classList.add('is-open'); };
-  const closeSoon = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!root.matches(':focus-within')) root.classList.remove('is-open'); }, 650); };
+  const closeSoon = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!root.matches(':focus-within')) root.classList.remove('is-open'); }, 1600); };
   root.addEventListener('focusin', open);
   root.addEventListener('focusout', closeSoon);
   items.forEach((a) => { a.addEventListener('pointerenter', open); a.addEventListener('pointerleave', closeSoon); });
 
+  /* el cursor: la cinta lo mira siempre; encima de ella se encienden las partes */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let pointer = { x: 0, y: 0 }, over = false;
-  function overInfinity(e) {
+  let pointer = null, over = false;
+  function overFigure(e) {
     const r = canvas.getBoundingClientRect();
-    if (!S) { // sin 3D: toda la figura cuenta
+    if (!S) {
       const fx = (e.clientX - r.left) / r.width - 0.5, fy = (e.clientY - r.top) / r.height - 0.5;
-      return Math.abs(fx) < 0.42 && Math.abs(fy) < 0.3;
+      return Math.abs(fx) < 0.4 && Math.abs(fy) < 0.25;
     }
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, S.camera);
     return ray.intersectObject(S.hit, false).length > 0;
   }
-  canvas.addEventListener('pointermove', (e) => {
+  addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
-    pointer = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
-    const now = overInfinity(e);
+    pointer = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1) };
+    const now = overFigure(e);
     if (now !== over) { over = now; root.classList.toggle('is-hot', over); if (over) open(); else closeSoon(); }
-  });
-  canvas.addEventListener('pointerleave', () => { over = false; pointer = { x: 0, y: 0 }; root.classList.remove('is-hot'); closeSoon(); });
-  // en el móvil no hay cursor: un toque abre o cierra
-  canvas.addEventListener('click', (e) => {
-    if (e.pointerType === 'mouse' && !overInfinity(e)) return;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { pointer = null; over = false; root.classList.remove('is-hot'); closeSoon(); });
+  canvas.addEventListener('click', (e) => { // en el móvil no hay cursor: un toque abre o cierra
+    if (e.pointerType === 'mouse' && !overFigure(e)) return;
     root.classList.contains('is-open') ? root.classList.remove('is-open') : open();
   });
 
-  /* el gesto al pinchar una parte */
-  let leaving = null; // {start, href, external}
+  /* pinchar una parte: la cinta se pone de cara, acelera y la cámara pasa por su centro */
+  let leaving = null;
   items.forEach((a) => a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // dejar abrir a mano
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
     if (leaving) return;
-    const external = a.target === '_blank';
-    const href = external ? `${a.getAttribute('href')}?entrada=infinito` : a.getAttribute('href');
-    if (!S) return go(href, external);
+    const href = `${a.getAttribute('href')}?entrada=infinito`;
+    if (!S) { location.href = href; return; }
     root.classList.add('is-leaving');
-    leaving = { start: performance.now(), href, external, from: S.group.rotation.y };
+    leaving = { start: performance.now(), href, q: S.face.quaternion.clone(), tilt: S.tilt.rotation.x };
   }));
-  function go(href, external) {
-    if (external) {
-      const w = window.open(href, '_blank');
-      if (w) { try { w.opener = null; } catch {} } else location.href = href; // si el navegador bloquea la pestaña
-    } else {
-      document.querySelector(href)?.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
-    }
-  }
 
   if (!S) { place(); addEventListener('resize', place); return; }
 
-  /* bucle de dibujo: solo mientras la portada se ve */
-  let visible = true, raf = 0, last = performance.now(), rotY = 0, rotX = 0.28;
-  const LEAVE = 1150, BACK = 700;
+  /* volver con el botón de atrás del navegador: la portada vuelve a estar quieta */
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !S) return;
+    leaving = null; root.classList.remove('is-leaving', 'is-open', 'is-hot'); root.style.setProperty('--flash', '0');
+    S.face.position.set(0, 0, 0); S.face.scale.setScalar(1); S.tilt.rotation.x = TILT;
+  });
+
+  const look = new THREE.Object3D(), target = new THREE.Vector3(), front = new THREE.Quaternion();
+  let raf = 0, last = performance.now(), visible = true;
+  const LEAVE = 1300;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(now - last, 50); last = now;
-    const g = S.group;
-    if (leaving && !leaving.done) {
-      const k = Math.min((now - leaving.start) / LEAVE, 1), e = ease(k);
-      g.rotation.y = leaving.from + e * Math.PI * 2;         // da una vuelta completa
-      g.rotation.x = rotX * (1 - e) + e * 1.2;                // se tumba hacia la cámara
-      g.scale.setScalar(1 + e * 2.4);                         // y la atraviesa
-      g.position.z = e * 3.2;
-      S.material.emissiveIntensity = 0.35 + e * 2.2;
-      S.setSpeed(1 + e * 14);
-      root.style.setProperty('--flash', e.toFixed(3));
-      if (k >= 1) {
-        leaving.done = true;
-        go(leaving.href, leaving.external);
-        setTimeout(reset, 350); // tras el salto, el infinito vuelve a su sitio
-      }
-    } else if (!leaving) {
-      rotY += dt * 0.00022;
-      const ty = Math.sin(rotY) * 0.55 + pointer.x * 0.5, tx = rotX + pointer.y * 0.35;
-      g.rotation.y += (ty - g.rotation.y) * 0.06;
-      g.rotation.x += (tx - g.rotation.x) * 0.06;
-      const hot = over ? 0.75 : 0.35;
-      S.material.emissiveIntensity += (hot - S.material.emissiveIntensity) * 0.08;
-      S.setSpeed(over ? 3 : 1);
+    if (leaving) {
+      const k = Math.min((now - leaving.start) / LEAVE, 1), e = ease(k), e1 = easeIn(Math.max(0, (k - 0.35) / 0.65));
+      S.face.quaternion.slerpQuaternions(leaving.q, front, Math.min(1, e * 1.6));
+      S.tilt.rotation.x = leaving.tilt * (1 - Math.min(1, e * 1.4));
+      S.face.scale.setScalar(1 + e1 * 5.5);
+      S.face.position.z = e1 * (S.camera.position.z - 0.6);
+      S.setEnergy(1 + e * 2);
+      S.update(now, dt, 0.0006 + e * 0.012);
+      root.style.setProperty('--flash', Math.max(0, (k - 0.55) / 0.45).toFixed(3));
+      if (k >= 1 && !leaving.done) { leaving.done = true; location.href = leaving.href; }
+    } else {
+      // mira al cursor; sin cursor, se mece despacio
+      if (pointer) target.set(pointer.x * 4.2, pointer.y * 3.2, 6);
+      else target.set(Math.sin(now * 0.0004) * 1.2, Math.cos(now * 0.00033) * 0.6, 6);
+      look.position.copy(S.face.position); look.lookAt(target);
+      S.face.quaternion.slerp(look.quaternion, 0.07);
+      S.setEnergy(S.getEnergy() + ((over ? 1 : 0) - S.getEnergy()) * 0.08);
+      S.update(now, dt, 0.00018 + S.getEnergy() * 0.0005);
     }
     S.renderer.render(S.scene, S.camera);
-    if (failed) { // la GPU rechazó el shader: queda el infinito plano y los enlaces a la vista
-      stop(); S.renderer.dispose(); S = null; root.classList.replace('is-live', 'is-static'); place(); return;
+    if (failed) {
+      cancelAnimationFrame(raf); raf = 0; S.renderer.dispose(); S = null;
+      root.classList.replace('is-live', 'is-static'); place(); return;
     }
-    if (!root.classList.contains('is-drawn')) root.classList.add('is-drawn');
-    place();
+    if (!root.classList.contains('is-drawn')) { root.classList.add('is-drawn'); place(); }
   }
-  function reset() {
-    const g = S.group, from = { s: g.scale.x, z: g.position.z, x: g.rotation.x };
-    g.rotation.y %= Math.PI * 2;
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min((now - t0) / BACK, 1), e = easeOut(k);
-      g.scale.setScalar(from.s + (1 - from.s) * e);
-      g.position.z = from.z * (1 - e);
-      g.rotation.x = from.x + (rotX - from.x) * e;
-      root.style.setProperty('--flash', ((1 - e) * 0.6).toFixed(3));
-      if (k < 1) requestAnimationFrame(step); else { leaving = null; rotY = Math.asin(Math.max(-1, Math.min(1, g.rotation.y / 0.55))) || 0; root.classList.remove('is-leaving', 'is-open'); root.style.setProperty('--flash', '0'); }
-    };
-    requestAnimationFrame(step);
-  }
-  const start = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const start = () => { if (!raf && visible && !document.hidden && S) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }).observe(root);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  const ro = new ResizeObserver(() => { if (S) S.resize(); place(); });
-  ro.observe(canvas);
-  S.resize();
+  new ResizeObserver(() => { if (S) S.resize(); place(); }).observe(canvas);
+  S.resize(); place();
   start();
 }
 
@@ -250,23 +266,23 @@ export function entry() {
   veil.appendChild(canvas);
   document.body.appendChild(veil);
   document.documentElement.classList.remove('has-entry');
-  const endNow = () => veil.remove();
-  if (REDUCED || !webgl()) { veil.classList.add('is-out'); setTimeout(endNow, 400); return; }
+  const end = () => veil.remove();
+  if (REDUCED || !webgl()) { veil.classList.add('is-out'); setTimeout(end, 500); return; }
   let S;
-  try { S = makeScene(canvas); } catch { endNow(); return; }
+  try { S = makeScene(canvas); } catch { end(); return; }
   S.resize();
-  const g = S.group, DUR = 1400, t0 = performance.now();
+  const DUR = 1400, t0 = performance.now();
+  let last = t0;
   const step = (now) => {
-    const k = Math.min((now - t0) / DUR, 1), e = easeOut(k);
-    g.rotation.y = (1 - e) * Math.PI * 1.5;     // sale de la cámara girando
-    g.rotation.x = (1 - e) * 1.2 + e * 0.28;
-    g.scale.setScalar(3.4 - e * 2.6);
-    g.position.z = (1 - e) * 3.2;
-    S.material.emissiveIntensity = 2.4 - e * 2;
-    S.setSpeed(12 - e * 11);
+    const k = Math.min((now - t0) / DUR, 1), e = easeOut(k), dt = Math.min(now - last, 50); last = now;
+    S.face.scale.setScalar(6.5 - e * 5.5);
+    S.face.position.z = (1 - e) * (S.camera.position.z - 0.6);
+    S.tilt.rotation.x = TILT * e;
+    S.setEnergy(3 - e * 2.6);
+    S.update(now, dt, 0.012 * (1 - e) + 0.0003);
     S.renderer.render(S.scene, S.camera);
-    if (k > 0.55) veil.classList.add('is-out'); // el negro se abre y deja ver la página
-    if (k < 1) requestAnimationFrame(step); else setTimeout(() => { S.renderer.dispose(); endNow(); }, 500);
+    if (k > 0.5) veil.classList.add('is-out');
+    if (k < 1) requestAnimationFrame(step); else setTimeout(() => { S.renderer.dispose(); end(); }, 600);
   };
   requestAnimationFrame(step);
 }

@@ -129,6 +129,8 @@
     var area = form.elements.area;
     var b = document.body.classList;
     var areaInicial = b.contains("theme-pin") ? "pintura" : b.contains("theme-esc") ? "escenografia" : "arquitectura";
+    var tema = new URLSearchParams(location.search).get("tema");
+    if (tema && area.querySelector('option[value="' + tema.replace(/[^a-z]/g, "") + '"]')) areaInicial = tema;
     area.value = areaInicial;
 
     var setStatus = function (text, kind) {

@@ -111,18 +111,11 @@ main > .section > .wrap > .photo-band { min-height: 170px; }
 .inf.is-live .inf__item:nth-child(6) { transition-delay: 200ms; }
 .inf.is-live.is-open .inf__item, .inf.is-static .inf__item { opacity: 1; scale: 1; pointer-events: auto; }
 .inf.is-live.is-leaving .inf__item { opacity: 0; scale: 1.15; pointer-events: none; transition-delay: 0ms; }
-.hero--infinity .inf__text { transition: opacity .4s ease; }
-.hero--infinity:has(.inf.is-leaving) .inf__text { opacity: 0; }
 .inf__hint { position: absolute; left: 50%; bottom: 0; translate: -50% 0; margin: 0; color: var(--muted); font-size: 14px;
   transition: opacity .3s ease; pointer-events: none; }
 .inf:not(.is-live) .inf__hint, .inf.is-open .inf__hint { opacity: 0; }
-@media (hover: none) { .inf__hint { font-size: 0; } .inf__hint::after { content: "Toca el infinito"; font-size: 14px; } }
+@media (hover: none) { .inf__hint { font-size: 0; } .inf__hint::after { content: "Toca la figura"; font-size: 14px; } }
 
-main > .hero--infinity > .wrap.inf__text { height: auto; flex: none; }
-.inf__text > .hero-text { align-items: start; row-gap: var(--s-5); }
-.hero--infinity h1 { font-size: clamp(36px, 3.8vw, 56px); max-width: 16ch; margin-top: var(--s-3); }
-.inf__text .btn-row { margin-top: var(--s-5); }
-.inf__text .hero__lead { margin: 0; }
 @media (max-width: 639px) { .inf { min-height: 300px; } .inf__item { font-size: 14px; min-height: 40px; padding: 0 var(--s-3); } }
 
 /* the page opened from the infinity: a black veil the infinity leaves through */
@@ -131,3 +124,25 @@ html.has-entry body::before { content: ""; position: fixed; inset: 0; z-index: 9
 .inf-entry canvas { width: 100%; height: 100%; display: block; }
 .inf-entry.is-out { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .inf__item, .inf-entry { transition: none !important; } }
+
+/* ---------- the top bar on every page but the home: back, name, actions ---------- */
+.nav--back .nav__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-4); }
+.nav--back .nav__back { grid-column: 1; justify-self: start; }
+.nav--back .nav__logo { grid-column: 2; }
+.nav--back .nav__actions { grid-column: 3; justify-self: end; }
+.nav__back { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-4) 0 var(--s-3);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); border-radius: 999px; color: var(--ink);
+  font-size: 15px; font-weight: 500; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.nav__back:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.nav__back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nav__back:active { scale: .97; }
+.nav__back-icon { width: 16px; height: 16px; transition: translate .2s ease; }
+.nav__back:hover .nav__back-icon { translate: -2px 0; }
+.nav__back--float { position: fixed; top: 14px; left: max(16px, var(--gut, 24px)); z-index: 50; background: var(--bg); }
+@media (max-width: 639px) { .nav--back .nav__logo { font-size: 18px; } .nav__back { padding: 0 var(--s-3) 0 var(--s-2); } }
+
+/* ---------- the home: only the figure and its parts, full screen ---------- */
+.page-home main > .hero--infinity { height: 100vh; height: 100svh; min-height: 520px; padding: 0; }
+.page-home .inf { flex: 1 1 auto; min-height: 0; }
+.page-home .inf__canvas { -webkit-mask-image: none; mask-image: none; }
+.page-home .inf__hint { bottom: var(--s-6); }

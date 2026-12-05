@@ -118,22 +118,9 @@ main > .section > .wrap > .photo-band { min-height: 170px; }
 
 @media (max-width: 639px) { .inf { min-height: 300px; } .inf__item { font-size: 14px; min-height: 40px; padding: 0 var(--s-3); } }
 
-/* the page opened from the infinity: a black veil the infinity leaves through */
-html.has-entry body::before { content: ""; position: fixed; inset: 0; z-index: 9998; background: #000; }
-.inf-entry { position: fixed; inset: 0; z-index: 9999; background: #000; transition: opacity .5s ease;
-  --rx: 0px; --ry: 0px;
-  -webkit-mask-image: radial-gradient(ellipse var(--rx) var(--ry) at 50% 50%, transparent 96%, #000 100%);
-          mask-image: radial-gradient(ellipse var(--rx) var(--ry) at 50% 50%, transparent 96%, #000 100%); }
-.inf-entry canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.inf-entry.is-out { opacity: 0; pointer-events: none; }
-/* the page seen through the band's hole: it comes forward on the way in, sinks back on the way out */
-@keyframes pg-in { from { transform: scale(.9); filter: brightness(.55); } to { transform: none; filter: none; } }
-html.pg-enter body > :is(header, main, footer) { animation: pg-in 1.5s cubic-bezier(.3,.6,.2,1) both; transform-origin: 50% 50vh; }
-html.pg-leave body > :is(header, main, footer) { transform: scale(.9); filter: brightness(.55); transform-origin: 50% 50vh;
-  transition: transform 1s cubic-bezier(.4,0,.2,1), filter 1s ease; }
 /* the home while the band comes back: the parts appear once it has settled */
-.inf.is-arriving .inf__item, .inf.is-arriving .inf__hint { opacity: 0 !important; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .inf__item, .inf-entry { transition: none !important; } html.pg-enter body > *, html.pg-leave body > * { animation: none !important; transform: none !important; filter: none !important; } }
+.inf.is-arriving .inf__item, .inf.is-arriving .inf__hint { opacity: 0 !important; pointer-events: none; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .inf__item { transition: none !important; } }
 
 /* ---------- the top bar on every page but the home: back, name, actions ---------- */
 .nav--back .nav__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-4); }
@@ -175,4 +162,3 @@ html.pg-leave body > :is(header, main, footer) { transform: scale(.9); filter: b
 @media (min-width: 640px) {
   main > :is(section, .section):not(.hero, .section--hero, .moment) > .wrap > .fill { flex: 1 0 auto; }
 }
-html.has-return .inf__fallback, html.has-return .inf__item, html.has-return .inf__hint { opacity: 0 !important; transition: none; }
